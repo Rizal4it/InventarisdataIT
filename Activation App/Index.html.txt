@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator Activation Key</title>
+  <style>
+    :root{--bg:#f3f7fd;--sf:#fff;--tx:#14213d;--mu:#5b6a84;--pr:#0d62ff;--ln:#e3eaf5;--ok:#08774d;--okb:#dcf7ea;--er:#c02640}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
+    .box{background:var(--sf);padding:28px;border-radius:24px;border:1px solid var(--ln);width:100%;max-width:460px;box-shadow:0 12px 32px #0a1a4a12}
+    h1{margin:0 0 6px;font-size:1.4rem}
+    p{color:var(--mu);font-size:.9rem;margin:0 0 20px;line-height:1.5}
+    label{display:block;font-weight:700;font-size:.875rem;margin-bottom:14px}
+    input,select{width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;margin-top:6px;font-size:.95rem;outline:none}
+    input{font-family:ui-monospace,Menlo,Consolas,monospace}
+    input:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 4px #0d62ff20}
+    button{width:100%;padding:13px;background:var(--pr);color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-size:1rem}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .res{margin-top:20px;padding:16px;background:var(--okb);border-radius:14px;color:var(--ok);display:none}
+    .res input{background:#fff;border-color:#a7f3d0;color:#065f46;font-weight:600}
+    .btn-copy{margin-top:10px;background:var(--ok)}
+    .err{color:var(--er);font-weight:600;font-size:.875rem;margin-top:12px;min-height:20px}
+    .cr{text-align:center;color:var(--mu);font-size:.8rem;margin-top:20px}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Generator Activation Key</h1>
+    <p>Tempel <b>Request Token</b> yang muncul di aplikasi IT Inventory untuk membuat kunci aktivasi baru.</p>
+    <form id="f">
+      <label>1. Request Token dari Aplikasi Klien
+        <input id="req" required placeholder="Contoh: 101-STYLE-MLBR|A1B2C3D4|..." autocomplete="off" spellcheck="false">
+      </label>
+      <label>2. Masa Berlaku Aktivasi
+        <select id="days">
+          <option value="30" selected>30 Hari (1 Bulan)</option>
+          <option value="90">90 Hari (3 Bulan)</option>
+          <option value="180">180 Hari (6 Bulan)</option>
+          <option value="365">365 Hari (1 Tahun)</option>
+        </select>
+      </label>
+      <button type="submit" id="btn">Generate Activation Key</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <div class="res" id="res">
+      <div style="font-size:.85rem;margin-bottom:6px">Klien: <b id="cid"></b> · Aktif s/d: <b id="exp"></b></div>
+      <input id="out" readonly onclick="this.select()">
+      <button type="button" class="btn-copy" id="cpBtn" onclick="copyOut()">Salin Activation Key</button>
+    </div>
+    <div class="cr">Sistem Aktivasi · <b>Haffian - IT Training</b></div>
+  </div>
+  <script>
+    const $=id=>document.getElementById(id);
+    $('f').onsubmit=e=>{
+      e.preventDefault();
+      $('btn').disabled=true;$('btn').textContent='Memproses...';
+      $('err').textContent='';$('res').style.display='none';
+      google.script.run.withSuccessHandler(r=>{
+        $('btn').disabled=false;$('btn').textContent='Generate Activation Key';
+        $('cid').textContent=r.clientId;$('exp').textContent=r.expiresAt;
+        $('out').value=r.activationKey;$('res').style.display='block';
+      }).withFailureHandler(err=>{
+        $('btn').disabled=false;$('btn').textContent='Generate Activation Key';
+        $('err').textContent=err.message.replace(/^Error:\s*/,'');
+      }).generateKeyFromRequest($('req').value,$('days').value);
+    };
+    function copyOut(){
+      navigator.clipboard.writeText($('out').value);
+      const b=$('cpBtn');b.textContent='Tersalin!';setTimeout(()=>b.textContent='Salin Activation Key',2000);
+    }
+  </script>
+</body>
+</html>
