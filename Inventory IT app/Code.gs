@@ -165,23 +165,33 @@ function submitActivationKey(actKey) {
   const parts = String(actKey || '').trim().split('|');
   if (parts.length !== 2) throw new Error('Format Activation Key tidak valid.');
 
-  const expiry = Number(parts[0]);
+  // Activation Key membawa JUMLAH HARI tambahan, bukan tanggal akhir.
+  const days = Number(parts[0]);
   const inputSig = parts[1];
+  if (!Number.isInteger(days) || days < 1 || days > 3650) {
+    throw new Error('Format Activation Key tidak valid. Pastikan Portal Generator sudah versi terbaru.');
+  }
 
-  const expectedPayload = CLIENT_ID + '|' + nonce + '|' + expiry;
+  const expectedPayload = CLIENT_ID + '|' + nonce + '|' + days;
   const expectedSig = Utilities.base64EncodeWebSafe(
     Utilities.computeHmacSha256Signature(expectedPayload, secret_())
   );
 
   if (inputSig !== expectedSig) throw new Error('Activation Key salah atau tidak cocok dengan Request Token.');
-  if (Date.now() > expiry) throw new Error('Activation Key sudah kedaluwarsa.');
+
+  // Perpanjang: hari baru ditambahkan di atas masa aktif yang masih berjalan.
+  // Kalau sudah kedaluwarsa atau belum pernah aktif, hitung dari sekarang.
+  const now = Date.now();
+  const current = Number(props.getProperty('LIC_EXPIRY') || 0);
+  const base = Math.max(now, current);
+  const expiry = base + days * 24 * 60 * 60 * 1000;
 
   props.setProperty('LIC_EXPIRY', String(expiry));
   props.deleteProperty('PENDING_NONCE');
   CacheService.getScriptCache().put('lic_ok', '1', 3600);
 
-  log_('Sistem', 'Lisensi diaktifkan hingga ' + Utilities.formatDate(new Date(expiry), TZ, 'dd/MM/yyyy HH:mm'), 'System');
-  return getLicenseInfo(); // <-- Ubah bagian ini saja (sebelumnya return true;)
+  log_('Sistem', 'Lisensi ditambah ' + days + ' hari, aktif hingga ' + Utilities.formatDate(new Date(expiry), TZ, 'dd/MM/yyyy HH:mm'), 'System');
+  return getLicenseInfo();
 }
 
 /* ====================== HELPER ====================== */

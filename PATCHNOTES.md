@@ -10,6 +10,36 @@ Entri terbaru ada di bagian atas.
 
 ---
 
+## v1.3.0 (29 November 2026)
+
+`Code.gs` dan `Index.html` aplikasi inventory berubah. Aplikasi Generator Activation Key juga berubah (`Code.gs` dan `Index.html`), dan **keduanya harus diperbarui bersamaan**.
+
+### Baru
+- **Perpanjangan masa aktif bersifat menambah, bukan mengganti.** Kalau masa aktif masih berjalan, hari dari Activation Key ditambahkan di atas tanggal berakhir saat ini. Contoh: sisa 10 hari lalu memasukkan key +30 hari menjadi 40 hari. Kalau masa aktif sudah habis atau belum pernah aktif, hitungan dimulai dari saat key dimasukkan.
+- **Activation Key kini membawa jumlah hari tambahan, bukan tanggal akhir.** Formatnya berubah dari `tanggal|tanda tangan` menjadi `hari|tanda tangan`. Key tetap terikat ke Request Token dan hanya bisa dipakai sekali.
+- Portal Generator menampilkan "Tambahan: +30 hari" (bukan tanggal akhir), karena tanggal akhir baru ditentukan di aplikasi inventory. Pilihan masa berlaku di Generator diberi tanda plus dan diberi nama "Tambahan Masa Aktif".
+- Teks di dialog aktivasi dijelaskan ulang: hari baru ditambahkan di atas masa aktif saat ini.
+- Entri log aktivitas berbunyi "Lisensi ditambah N hari, aktif hingga ...".
+
+### Dokumentasi
+- `README.md` kini menjelaskan sistem aktivasi: cara memasang Generator, `MASTER_SECRET`, alur aktivasi dan perpanjangan, data di Script Properties, dan pemecahan masalah terkait aktivasi.
+
+### Diperbaiki
+- Tombol perisai (Aktivasi) tidak bisa dibuka lagi setelah aktivasi tanpa muat ulang halaman. Penyebabnya fungsi `openD` mengganti `id` judul dialog (v1.2.7), dan perbaikan pendukung pada v1.2.5 sampai v1.2.7.
+
+### Catatan upgrade dari v1.2.7
+1. Di project **inventory**: tempel `Code.gs` dan `Index.html` yang baru, lalu **Deploy > New version**.
+2. Di project **Generator**: tempel `Code.gs` dan `Index.html` yang baru, lalu **Deploy > New version**.
+3. Activation Key yang dibuat dengan Generator lama tidak berlaku lagi di inventory baru. Aplikasi akan menampilkan pesan agar Generator diperbarui.
+4. Tidak perlu menjalankan `setup()` lagi.
+
+### Yang sudah diuji
+- Simulasi logika kunci dan tanggal dengan tiruan layanan Apps Script: aktivasi pertama +30 hari, aktivasi kedua menjadi 60 hari, setelah kedaluwarsa dihitung 30 hari dari sekarang, key yang dipakai dua kali ditolak, dan key format lama ditolak dengan pesan yang jelas.
+
+### Yang belum teruji
+- Belum dijalankan di Apps Script sungguhan. Alur yang perlu dicoba: masukkan key +30 hari, lalu klik perisai, ambil Request Token baru, buat key +30 hari lagi, masukkan, dan cek tanggalnya menjadi sekitar 60 hari.
+
+---
 
 ## v1.2.7 (29 November 2026)
 

@@ -32,21 +32,23 @@ function generateKeyFromRequest(requestToken, days) {
     throw new Error('Request Token palsu atau MASTER_SECRET tidak cocok!');
   }
 
-  // 2. Hitung timestamp kedaluwarsa baru
+  // 2. Validasi jumlah hari tambahan
   const validDays = Number(days) || 30;
-  const expiry = Date.now() + (validDays * 24 * 60 * 60 * 1000);
+  if (!Number.isInteger(validDays) || validDays < 1 || validDays > 3650) {
+    throw new Error('Jumlah hari tidak valid.');
+  }
 
-  // 3. Buat Activation Key yang mengikat Client ID + Nonce + Expiry
-  const actPayload = clientId + '|' + nonce + '|' + expiry;
+  // 3. Buat Activation Key yang mengikat Client ID + Nonce + Jumlah Hari.
+  // Aplikasi klien menambahkan hari ini di atas masa aktif yang sedang berjalan.
+  const actPayload = clientId + '|' + nonce + '|' + validDays;
   const actSig = Utilities.base64EncodeWebSafe(
     Utilities.computeHmacSha256Signature(actPayload, secret)
   );
 
-  const expStr = Utilities.formatDate(new Date(expiry), TZ, 'dd MMM yyyy HH:mm');
   return {
     clientId: clientId,
-    activationKey: expiry + '|' + actSig,
-    expiresAt: expStr,
+    activationKey: validDays + '|' + actSig,
+    addText: '+' + validDays + ' hari',
     days: validDays
   };
 }

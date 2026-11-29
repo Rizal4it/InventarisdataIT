@@ -195,7 +195,7 @@ const toast=(m,keep)=>{const t=$('#ts'),tm=t.querySelector('.tm');tm.setAttribut
  try{if(t.showPopover&&!t.matches(':popover-open'))t.showPopover()}catch(e){}
  if(document.ariaNotify)document.ariaNotify(m);
  clearTimeout(tmr);if(!keep)tmr=setTimeout(hideToast,4500)};
-function openD(d){const h=d.querySelector('h2');if(h){h.id=d.id+'-t';d.setAttribute('aria-labelledby',h.id)}d.showModal()}
+function openD(d){const h=d.querySelector('h2');if(h){if(!h.id)h.id=d.id+'-t';d.setAttribute('aria-labelledby',h.id)}d.showModal()}
 const go=v=>{view=v;q='';gq='';fl='';show();scrollTo(0,0);focusMain()};
 function focusMain(){const h=$('#v h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
 const xb=`<button type="button" class="x" data-a="close" aria-label="Tutup">${ic('x',18)}</button>`;
@@ -208,7 +208,7 @@ async function openLicense(){try{await showActivation(false)}catch(err){console.
 async function showActivation(locked){
   const d=$('#actDlg');
   let modal=false;try{modal=d.open&&d.matches(':modal')}catch(x){}
-    if(locked&&modal&&actLocked)return;
+  if(locked&&modal&&actLocked)return;
   actLocked=!!locked;
   try{if(d.open)d.close()}catch(x){}
   d.removeAttribute('open');
@@ -216,10 +216,10 @@ async function showActivation(locked){
   $('#actKeyInp').value='';
   $('#reqTok').value='Membuat token...';
   $('#actClose').hidden=!!locked;
-    d.querySelector('h2').textContent=locked?'Aktivasi Sistem (30 Hari)':'Status & Perpanjangan Lisensi';
+  d.querySelector('h2').textContent=locked?'Aktivasi Sistem (30 Hari)':'Status & Perpanjangan Lisensi';
   $('#actDesc').innerHTML=locked
     ?'Masa aktif sistem telah berakhir. Salin <b>Request Token</b> di bawah ini ke Portal Aktivasi untuk mendapatkan <b>Activation Key</b>.'
-    :'Masa aktif berlaku sampai <b>'+(licInfo?esc(licInfo.expiryText):'Memuat...')+'</b>.<br>Salin <b>Request Token</b> di bawah ini jika ingin memperpanjang masa aktif lagi.';
+    :'Masa aktif berlaku sampai <b>'+(licInfo?esc(licInfo.expiryText):'Memuat...')+'</b>.<br>Salin <b>Request Token</b> di bawah ini untuk menambah masa aktif. Hari baru akan ditambahkan di atas masa aktif saat ini.';
   try{openD(d)}
   catch(x){toast('Dialog aktivasi gagal dibuka: '+msg(x),1);return}
   try{
@@ -231,7 +231,7 @@ async function showActivation(locked){
     if(info){
       licInfo=info;
       $('#licBtn').title='Aktif s/d '+licInfo.expiryText;
-      $('#actDesc').innerHTML='Masa aktif berlaku sampai <b>'+esc(licInfo.expiryText)+'</b>.<br>Salin <b>Request Token</b> di bawah ini jika ingin memperpanjang masa aktif lagi.';
+      $('#actDesc').innerHTML='Masa aktif berlaku sampai <b>'+esc(licInfo.expiryText)+'</b>.<br>Salin <b>Request Token</b> di bawah ini untuk menambah masa aktif. Hari baru akan ditambahkan di atas masa aktif saat ini.';
     }
   }
   catch(x){$('#reqTok').value='';$('#actErr').textContent=msg(x)}
