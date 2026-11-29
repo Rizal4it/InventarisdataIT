@@ -10,6 +10,59 @@ Entri terbaru ada di bagian atas.
 
 ---
 
+
+## v1.2.7 (29 November 2026)
+
+Hanya `Index.html` yang berubah. `Code.gs` tidak berubah.
+
+### Diperbaiki
+- **Tombol perisai (Aktivasi) gagal membuka dialog untuk kedua kalinya dengan pesan "Cannot set properties of null (setting 'textContent')".** Penyebabnya fungsi `openD` mengganti `id` judul dialog aktivasi (`actTitle`) menjadi `actDlg-t` setiap kali dialog dibuka. Setelah dialog terkunci muncul sekali saat aktivasi, judulnya tidak bisa ditemukan lagi, sehingga pembukaan berikutnya gagal. Setelah halaman dimuat ulang, dialog baru bisa dibuka sekali lagi. Sekarang `openD` hanya memberi `id` pada judul yang belum punya `id`. Selain itu, `showActivation` kini mencari judul dialog lewat elemen `h2` di dalam dialog, bukan lewat `id`, sehingga tidak bergantung lagi pada `id` tersebut.
+
+### Catatan upgrade dari v1.2.6
+1. Tempel `Index.html` yang baru. `Code.gs` tidak berubah.
+2. Deploy **New version**.
+
+### Yang belum teruji
+- Belum dijalankan di Apps Script sungguhan. Alur yang perlu dicoba: reset aktivasi, masukkan Activation Key, pilih user, masuk, lalu klik tombol perisai tanpa muat ulang halaman, dan ulangi klik beberapa kali.
+
+---
+
+## v1.2.6 (29 November 2026)
+
+Hanya `Index.html` yang berubah. `Code.gs` tidak berubah.
+
+### Diperbaiki
+- **Tombol perisai tidak bisa diklik setelah aktivasi tanpa muat ulang halaman.** Sisa status dialog aktivasi sekarang dibersihkan setiap kali pengguna berhasil masuk ke aplikasi, dan dialog selalu dibuka dari keadaan bersih saat tombol perisai diklik.
+- Pencegah pembukaan ganda dialog sekarang hanya berlaku untuk dialog aktivasi yang terkunci. Klik tombol perisai tidak lagi bisa terblokir diam-diam.
+- Kalau dialog aktivasi bermasalah, sekarang muncul pesan error di layar dan di Console browser, bukan tanpa reaksi.
+
+### Catatan upgrade dari v1.2.5
+1. Tempel `Index.html` yang baru. `Code.gs` tidak berubah.
+2. Deploy **New version**.
+
+### Yang belum teruji
+- Perbaikan ini belum dijalankan di Apps Script sungguhan. Alur yang perlu dicoba: reset aktivasi, masukkan Activation Key, pilih user, masuk, lalu klik tombol perisai tanpa muat ulang halaman.
+
+---
+
+## v1.2.5 (29 November 2026)
+
+Hanya `Index.html` yang berubah. `Code.gs` tidak berubah.
+
+### Diperbaiki
+- **Tombol perisai (Aktivasi) tidak membuka dialog setelah login.** Tombol ini sekarang memakai mekanisme klik yang sama dengan tombol lain di kanan atas (`data-a="lic"`), tidak lagi memakai `onclick` di dalam HTML.
+- Dialog aktivasi tidak lagi dibuka dengan cara cadangan yang bisa membuatnya tidak terlihat. Kalau gagal dibuka, sekarang muncul pesan error, bukan diam saja.
+- Request Token tidak lagi bisa tertimpa saat dialog aktivasi terpanggil berulang kali. Sebelumnya setiap pemanggilan membuat token baru di server, sehingga token yang tampil bisa berbeda dari yang tersimpan dan memunculkan pesan "Activation Key salah atau tidak cocok dengan Request Token".
+
+### Catatan upgrade dari v1.2.4
+1. Tempel `Index.html` yang baru. `Code.gs` tidak berubah.
+2. Deploy **New version**.
+
+### Yang belum teruji
+- Perbaikan ini belum dijalankan di Apps Script sungguhan. Sintaks JavaScript sudah dicek, tetapi klik tombol perisai setelah aktivasi perlu dicoba langsung. Jika masih tidak merespon, buka Console browser (F12) lalu kirim pesan error merahnya.
+
+---
+
 ## v1.2.4 (18 November 2026)
 
 Hanya `Index.html` yang berubah.

@@ -4,7 +4,7 @@ Dashboard inventaris IT untuk 101 Style Hotel Yogyakarta Malioboro. Berjalan seb
 
 Sistem ini dibuat oleh **Haffian - IT Training**.
 
-Versi saat ini: **1.2.4** (lihat `PATCHNOTES.md` untuk riwayat perubahan).
+Versi saat ini: **1.2.7** (lihat `PATCHNOTES.md` untuk riwayat perubahan).
 
 ---
 
