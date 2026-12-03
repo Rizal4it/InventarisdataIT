@@ -287,8 +287,10 @@ Password sementara hasil reset tampil di daftar Manajemen user sampai user yang 
 
 ## Proses Aktivasi Lisensi
 
+## Proses Aktivasi Lisensi
+
 ```mermaid
-flowchart TD
+flowchart LR
     A["User buka aplikasi"] --> B{"checkLicense_()<br/>LIC_EXPIRY > now ?"}
     B -->|Ya| Z["Aplikasi berjalan normal"]
     B -->|Tidak| C["UI tangkap LISENSI_HABIS<br/>buka dialog aktivasi"]
